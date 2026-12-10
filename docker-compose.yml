@@ -1,0 +1,11 @@
+services:
+  musicdl-webui:
+    build: .
+    container_name: musicdl-webui
+    ports:
+      - "8000:5000"   # 宿主机 5000 在 macOS 上常被 AirPlay 占用
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      - ~/Documents/musicdl:/app/downloads
+    restart: unless-stopped
