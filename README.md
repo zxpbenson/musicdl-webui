@@ -5,6 +5,12 @@
 
 ## 启动
 
+复制一份.env 文件
+cp .env.example .env
+
+根据自己本机系统修改环境变量
+修改 .env 中的内容
+
 ```bash
 ./start.sh
 # 或

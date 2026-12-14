@@ -8,6 +8,6 @@ services:
       TZ: Asia/Shanghai
       DATA_DIR: /app/data
     volumes:
-      - ~/Documents/musicdl/downloads:/app/downloads
-      - ~/Documents/musicdl/data:/app/data   # 收藏等应用状态，需在容器之外存活
+      - "${MUSICDL_HOME}/downloads:/app/downloads" # 歌曲下载目录
+      - "${MUSICDL_HOME}/data:/app/data"           # 收藏等应用状态，需在容器之外存活
     restart: unless-stopped
