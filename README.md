@@ -17,10 +17,28 @@ docker compose up -d
 
 ```
 Dockerfile            python:3.11-slim + musicdl==2.14.2 + flask
-docker-compose.yml    端口 8000:5000，下载目录挂载
-app.py                Flask 后端（SSE 流式搜索 / 音频代理 / 下载进度）
+docker-compose.yml    端口 8000:5000，下载目录与收藏目录挂载
+app.py                Flask 后端（SSE 流式搜索 / 音频代理 / 下载进度 / 收藏）
 static/               前端（index.html / app.js / style.css）
 ```
+
+## 收藏
+
+歌曲行上的 ★ 加入收藏，右下角面板的「收藏」tab 查看。
+
+收藏**只存元数据**（`~/Documents/musicdl/data/favorites.json`），不存音频直链 —— 直链是每次搜索现场解析出来的，QQ 走 vkey 签名、小时级过期，存下来必然失效。点播时按以下顺序拿新链接：
+
+1. 下载目录里已有这首歌（文件名规则与下载时一致）→ 直接读本地文件，永久可播；
+2. 10 分钟内解析过的 token → 直接复用；
+3. 「歌名 + 歌手」重搜一次，按 musicdl 的 `identifier` 精确匹配。
+
+三条都不行就返回明确的 `not_found` / `source_down`，界面上标记为「暂时不可用」，不会静默失败。
+
+## 下载记录
+
+下载完成的文件除了落盘到 `~/Documents/musicdl/downloads/<音源>/`，还会在 `~/Documents/musicdl/data/downloads.json` 留一条记录，所以刷新页面后「下载」tab 依然列得出来。
+
+启动时还会扫一遍下载目录，把不经过本服务放进来的音频文件补进记录（文件名按 `歌名 - 歌手.ext` 解析，非音频后缀和 0 字节文件跳过），重复启动不会产生重复条目。这段逻辑在 `_backfill_downloads()`，幂等。
 
 ## 对上游 example 的唯一改动
 

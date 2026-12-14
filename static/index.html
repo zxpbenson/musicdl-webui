@@ -66,13 +66,17 @@
   <div class="lyrics-scroll" id="lyricsScroll"></div>
 </aside>
 
-<!-- Downloads drawer -->
+<!-- Downloads / favourites drawer -->
 <aside class="dl-drawer" id="dlDrawer">
   <div class="dl-head">
-    <span>下载</span>
-    <button id="dlClose" aria-label="关闭下载面板">✕</button>
+    <div class="dl-tabs">
+      <button class="dl-tab on" data-tab="downloads">下载</button>
+      <button class="dl-tab" data-tab="favorites">收藏</button>
+    </div>
+    <button id="dlClose" aria-label="关闭面板">✕</button>
   </div>
   <ul class="dl-list" id="dlList"></ul>
+  <ul class="dl-list" id="favList" hidden></ul>
 </aside>
 
 <!-- Now playing bar -->
@@ -83,7 +87,9 @@
       <div class="np-title" id="npTitle">未在播放</div>
       <div class="np-artist" id="npArtist">选择一首歌开始</div>
     </div>
-    <button class="np-lyric-btn" id="lyricsToggle" title="歌词">词</button>
+    <button class="np-lyric-btn" id="lyricsToggle" title="显示歌词">
+      <svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
   </div>
 
   <div class="np-center">
@@ -103,6 +109,7 @@
   </div>
 
   <div class="np-right">
+    <div class="acts np-acts" id="npActs"></div>
     <canvas class="viz" id="viz" width="220" height="44"></canvas>
     <div class="vol">
       <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9v6h4l5 5V4L8 9H4z" fill="currentColor"/></svg>

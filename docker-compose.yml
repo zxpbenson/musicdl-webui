@@ -6,6 +6,8 @@ services:
       - "8000:5000"   # 宿主机 5000 在 macOS 上常被 AirPlay 占用
     environment:
       TZ: Asia/Shanghai
+      DATA_DIR: /app/data
     volumes:
-      - ~/Documents/musicdl:/app/downloads
+      - ~/Documents/musicdl/downloads:/app/downloads
+      - ~/Documents/musicdl/data:/app/data   # 收藏等应用状态，需在容器之外存活
     restart: unless-stopped
