@@ -1,0 +1,100 @@
+/* ---------- side panels ---------- */
+.lyrics-panel,.dl-drawer{position:fixed;top:0;bottom:var(--player-h);width:340px;background:var(--ink-2);
+  border-left:1px solid var(--line);z-index:6;display:flex;flex-direction:column;
+  transform:translateX(100%);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.lyrics-panel{right:0}.dl-drawer{right:0}
+.lyrics-panel.open,.dl-drawer.open{transform:none;box-shadow:-20px 0 50px rgba(0,0,0,.4)}
+.lyrics-head,.dl-head{display:flex;align-items:center;justify-content:space-between;padding:22px 24px 14px;
+  font-family:var(--font-d);font-weight:600;font-size:16px}
+.lyrics-head button,.dl-head button{font-size:16px;color:var(--muted);width:28px;height:28px;border-radius:8px}
+.lyrics-head button:hover,.dl-head button:hover{color:var(--text);background:var(--ink-3)}
+.lyrics-scroll{flex:1;overflow-y:auto;padding:20px 26px 40px;scroll-behavior:smooth}
+.lyrics-scroll .lr{font-size:15px;line-height:1.5;color:var(--muted-2);padding:9px 0;transition:color .25s,transform .25s;transform-origin:left}
+.lyrics-scroll .lr.active{color:var(--text);font-weight:600;transform:scale(1.04)}
+.lyrics-scroll .empty{color:var(--muted-2);font-size:14px;margin-top:30px;text-align:center}
+
+.dl-list{list-style:none;flex:1;overflow-y:auto;padding:6px 18px 30px;display:flex;flex-direction:column;gap:10px}
+.dl-item{background:var(--ink-3);border-radius:12px;padding:10px 12px;transition:background .15s}
+.dl-item:hover{background:var(--ink-4)}
+.dl-row{display:flex;align-items:center;gap:10px}
+.dl-text{flex:1;min-width:0}
+.dl-item .dl-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl-item .dl-artist{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;margin-top:2px}
+/* size + state, right-aligned against the actions and dimmer than the title */
+.dl-item .dl-meta{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex-shrink:0;
+  font-family:var(--font-m);font-size:10px;line-height:1.4;color:var(--muted-2)}
+.dl-item .dl-meta .prog{color:var(--muted);white-space:nowrap}
+.dl-item.done .dl-meta .s{color:var(--mint)}
+.dl-item.removed .dl-meta .s{color:var(--muted)}
+.dl-item.error .dl-meta .prog,.dl-item.error .dl-meta .s{color:#ff8a96}
+.dl-item .dl-bar{height:3px;background:var(--ink);border-radius:2px;overflow:hidden;margin-top:8px}
+.dl-item .dl-bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:2px;transition:width .25s}
+/* a finished row has nothing left to show; the bar only exists while transferring */
+.dl-item.done .dl-bar{display:none}
+.dl-item.error .dl-bar{display:block}
+.dl-item.error .dl-bar i{background:#ff5a6e;width:100%!important}
+
+/* the drawers are narrow, so their buttons are smaller */
+.dl-item .dl-acts{--act:22px;gap:3px}
+.dl-item.playing{box-shadow:inset 2px 0 0 var(--coral)}
+.dl-empty{color:var(--muted-2);font-size:13px;text-align:center;margin-top:40px}
+
+/* drawer tabs + favourites */
+.dl-tabs{display:flex;gap:4px}
+.dl-head .dl-tab{width:auto;height:auto;white-space:nowrap;font-family:var(--font-d);
+  font-weight:600;font-size:15px;color:var(--muted-2);padding:5px 11px;border-radius:8px;
+  transition:all .15s}
+.dl-head .dl-tab:hover{color:var(--text)}
+.dl-head .dl-tab.on{color:var(--text);background:var(--ink-3)}
+/* .dl-list sets display:flex, which would otherwise beat the UA [hidden] rule */
+.dl-list[hidden]{display:none}
+
+.fav-item{display:flex;align-items:center;gap:10px;background:var(--ink-3);border-radius:12px;
+  padding:10px 12px;transition:background .15s}
+.fav-item:hover{background:var(--ink-4)}
+.fav-item.playing{box-shadow:inset 2px 0 0 var(--coral)}
+.fav-item.unavailable{opacity:.45}
+.fav-acts{--act:22px;gap:3px}
+.fav-text{flex:1;min-width:0}
+.fav-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fav-artist{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+
+/* Keep the launcher reachable beside either open drawer. */
+@media (min-width:881px){
+  .lyrics-panel.open ~ .dl-fab,.dl-drawer.open ~ .dl-fab{right:362px}
+}
+@media (max-width:880px){
+  .lyrics-panel.open ~ .dl-fab,.dl-drawer.open ~ .dl-fab{
+    top:20px;right:64px;bottom:auto;width:32px;height:32px;z-index:7;border-radius:9px}
+}
+.dl-fab.on{color:var(--coral);border-color:var(--coral)}
+.dl-fab{position:fixed;right:22px;bottom:calc(var(--player-h) + 18px);z-index:5;
+  width:48px;height:48px;border-radius:14px;background:var(--ink-3);border:1px solid var(--line);
+  color:var(--text);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:all .15s}
+.dl-fab:hover{background:var(--ink-4);transform:translateY(-2px)}
+.dl-fab .badge{position:absolute;top:-5px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;
+  background:var(--grad);color:#1a1020;font-size:11px;font-weight:700;display:none;place-items:center}
+.dl-fab.has .badge{display:grid}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(var(--player-h) + 24px);transform:translateX(-50%) translateY(20px);
+  background:var(--ink-4);color:var(--text);padding:11px 20px;border-radius:11px;font-size:13.5px;
+  border:1px solid var(--line-2);opacity:0;pointer-events:none;transition:all .3s;z-index:20;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+/* buttons + visualiser do not fit a narrow window; the drawer keeps
+   every action reachable, so drop the decoration first */
+@media (max-width:1360px){
+  .viz{display:none}
+}
+@media (max-width:880px){
+  .results-head .col-album,.results-head .col-size,.r-album,.r-size{display:none}
+  .results-head,.row{grid-template-columns:48px 1fr 52px 66px 127px}
+  .np-right{display:none}
+  .search button{padding:9px 16px}
+  .lyrics-panel,.dl-drawer{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}

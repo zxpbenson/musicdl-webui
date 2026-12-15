@@ -1,0 +1,31 @@
+:root{
+  --ink:#14121b; --ink-2:#1b1826; --ink-3:#241f31; --ink-4:#2d2740;
+  --line:rgba(255,255,255,.07); --line-2:rgba(255,255,255,.12);
+  --text:#ECE6F7; --muted:#8a82a3; --muted-2:#5f5879;
+  --amber:#FFB46B; --coral:#FF6B9D; --mint:#5FE3C0;
+  --grad:linear-gradient(100deg,var(--amber),var(--coral));
+  --player-h:88px;
+  --font-d:'Space Grotesk',sans-serif;
+  --font-b:'Inter',sans-serif;
+  --font-m:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font-b); color:var(--text); background:var(--ink);
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+  background-image:
+    radial-gradient(900px 500px at 78% -8%, rgba(255,107,157,.10), transparent 60%),
+    radial-gradient(800px 600px at 0% 0%, rgba(255,180,107,.07), transparent 55%);
+}
+.grain{position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.035;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--ink-4);border-radius:10px;border:3px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- layout shell ---------- */
+body{display:grid;grid-template-rows:auto auto 1fr var(--player-h);height:100vh}
+
+[hidden]{display:none!important}

@@ -6,10 +6,11 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-# app.py 使用 musicdl 的私有方法 _constructsearchurls/_search，升级前先确认签名未变
+# 后端使用 musicdl 的私有方法 _constructsearchurls/_search，升级前先确认签名未变
 RUN pip install "musicdl==2.14.2" "flask>=3.0" "requests>=2.31"
 
 COPY app.py /app/app.py
+COPY backend/ /app/backend/
 COPY static/ /app/static/
 
 # app.py 把文件下载到同级的 downloads/ 目录
