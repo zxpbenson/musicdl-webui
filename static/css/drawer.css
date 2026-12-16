@@ -9,6 +9,7 @@
 .lyrics-head button,.dl-head button{font-size:16px;color:var(--muted);width:28px;height:28px;border-radius:8px}
 .lyrics-head button:hover,.dl-head button:hover{color:var(--text);background:var(--ink-3)}
 .lyrics-scroll{flex:1;overflow-y:auto;padding:20px 26px 40px;scroll-behavior:smooth}
+.plain-lyrics{white-space:pre-wrap;overflow-wrap:anywhere;line-height:2;color:var(--text)}
 .lyrics-scroll .lr{font-size:15px;line-height:1.5;color:var(--muted-2);padding:9px 0;transition:color .25s,transform .25s;transform-origin:left}
 .lyrics-scroll .lr.active{color:var(--text);font-weight:600;transform:scale(1.04)}
 .lyrics-scroll .empty{color:var(--muted-2);font-size:14px;margin-top:30px;text-align:center}

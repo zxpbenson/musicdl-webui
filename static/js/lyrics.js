@@ -17,7 +17,14 @@ async function loadLyrics(url) {
     const { lyric } = await request(url);
     if (version !== lyricRequest) return;
     lyricLines = parseLRC(lyric);
-    if (!lyricLines.length) { scroll.innerHTML = '<div class="empty">暂无歌词</div>'; return; }
+    if (!lyricLines.length) {
+      const text = document.createElement('div');
+      text.className = lyric?.trim() ? 'plain-lyrics' : 'empty';
+      text.textContent = lyric?.trim() || '暂无歌词';
+      scroll.replaceChildren(text);
+      scroll.scrollTop = 0;
+      return;
+    }
     scroll.innerHTML = '';
     lyricLines.forEach((l, i) => {
       const d = document.createElement('div');

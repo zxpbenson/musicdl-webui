@@ -1,3 +1,4 @@
+from io import BytesIO
 import os
 import requests
 from flask import (
@@ -11,6 +12,7 @@ from flask import (
 )
 from backend.config import DOWNLOAD_DIR, RESULT_EXT_TO_MIME, STATIC_DIR
 from backend.registry import REGISTRY
+from backend.services.streetvoice import assemble, is_playlist
 from backend.services.download import _get_dl
 from backend.services.library import change_lyric
 from backend.services.local import (
@@ -55,6 +57,13 @@ def api_stream(token):
     url = getattr(song, 'download_url', None)
     if not isinstance(url, str) or not url.startswith('http'):
         return 'no audio url', 404
+
+    if is_playlist(entry):
+        try:
+            data = assemble(url, tuple(entry['headers'].items()))
+        except Exception:
+            return '街声音频加载失败', 502
+        return send_file(BytesIO(data), mimetype='audio/mpeg', conditional=True)
 
     upstream_headers = dict(entry['headers'])
     range_header = request.headers.get('Range')

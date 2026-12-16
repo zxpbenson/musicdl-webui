@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 import hashlib
 import logging
 import os
@@ -7,6 +8,7 @@ import time
 import uuid
 from backend.config import DOWNLOAD_DIR, RESULT_EXT_TO_MIME, SUPPORTED_SOURCES
 from backend.registry import REGISTRY
+from backend.services.streetvoice import assemble, is_playlist
 from backend.services.local import _short_source, _track_stem, _entry_local_path
 from backend.services.library import download_metadata
 from backend.services.track import _track_meta
@@ -65,6 +67,21 @@ def run_download(download_id, token):
                 _INFLIGHT_DOWNLOADS.pop(key, None)
 
 
+@contextmanager
+def _audio_chunks(entry, url, song):
+    if is_playlist(entry):
+        audio = assemble(url, tuple(entry['headers'].items()))
+        yield len(audio), (audio,)
+        return
+    with requests.get(url, headers=entry['headers'], cookies=entry['cookies'],
+                      stream=True, timeout=(10, 30), verify=False) as resp:
+        resp.raise_for_status()
+        total = int(float(resp.headers.get('Content-Length', 0) or 0))
+        if total <= 0:
+            total = int(getattr(song, 'file_size_bytes', 0) or 0)
+        yield total, resp.iter_content(chunk_size=256 * 1024)
+
+
 def _run_download(download_id, token):
     entry = REGISTRY.get(token)
     if not entry:
@@ -91,12 +108,7 @@ def _run_download(download_id, token):
         fname = f'{stem}.{ext}'
     path = os.path.join(sub, fname)
 
-    with requests.get(url, headers=entry['headers'], cookies=entry['cookies'],
-                      stream=True, timeout=(10, 30), verify=False) as resp:
-        resp.raise_for_status()
-        total = int(float(resp.headers.get('Content-Length', 0) or 0))
-        if total <= 0:
-            total = int(getattr(song, 'file_size_bytes', 0) or 0)
+    with _audio_chunks(entry, url, song) as (total, chunks):
         _set_dl(download_id, status='downloading', total=total, downloaded=0,
                 name=fname, path=path)
         done = 0
@@ -104,7 +116,7 @@ def _run_download(download_id, token):
         last_bytes = 0
         tmp = path + '.' + download_id + '.part'
         with open(tmp, 'wb') as fp:
-            for chunk in resp.iter_content(chunk_size=256 * 1024):
+            for chunk in chunks:
                 if not chunk:
                     continue
                 fp.write(chunk)

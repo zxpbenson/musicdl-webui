@@ -1,4 +1,4 @@
-import { $, esc, toast, readPreference, savePreference } from './utils.js';
+import { $, activeSources, esc, toast, readPreference, savePreference } from './utils.js';
 import { events, request } from './api.js';
 import { state } from './store.js';
 import { actButtons, paintAll, wireActs } from './actions.js';
@@ -6,10 +6,6 @@ import { choose } from './player.js';
 import { toggleFavorite } from './favorites.js';
 import { toggleDownload } from './downloads.js';
 import { toggleLyric } from './lyrics.js';
-
-function activeSources() {
-  return [...document.querySelectorAll('.chip.on')].map(c => c.dataset.id);
-}
 
 let searchES = null;
 export async function loadSources() {
@@ -20,6 +16,11 @@ export async function loadSources() {
   if (!selected.length) selected.push(...sources.filter(src => src.default));
   if (!selected.length && sources.length) selected.push(sources[0]);
   const wrap = $('#chips');
+  function summarize() {
+    const labels = [...wrap.querySelectorAll('.on')].map(el => el.textContent);
+    $('#sourceSummary').textContent = labels.length > 1 ? labels.length + ' 个已选' : labels[0] || '';
+    $('#sourceToggle').title = labels.join('、');
+  }
   wrap.innerHTML = '';
   sources.forEach(src => {
     const chip = document.createElement('button');
@@ -27,15 +28,17 @@ export async function loadSources() {
     chip.className = 'chip' + (selected.includes(src) ? ' on' : '');
     chip.setAttribute('aria-pressed', String(selected.includes(src)));
     chip.dataset.id = src.id;
-    chip.innerHTML = `<span class="dot"></span>${src.label}`;
+    chip.textContent = src.label || src.id;
     chip.onclick = () => {
       chip.classList.toggle('on');
       if (!activeSources().length) chip.classList.add('on');
       chip.setAttribute('aria-pressed', String(chip.classList.contains('on')));
+      summarize();
       savePreference('sources', JSON.stringify(activeSources()));
     };
     wrap.appendChild(chip);
   });
+  summarize();
 }
 
 /* ------------------------------------------------------------------ */

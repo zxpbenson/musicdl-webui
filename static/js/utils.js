@@ -19,3 +19,7 @@ export function savePreference(name, value) {
   try { localStorage.setItem('musicdl.' + name, value); }
   catch { /* current tab only */ }
 }
+
+export function activeSources() {
+  return [...document.querySelectorAll('#chips .chip.on')].map(c => c.dataset.id);
+}

@@ -1,4 +1,4 @@
-import { $, toast } from './utils.js';
+import { $, activeSources, toast } from './utils.js';
 import { events, request } from './api.js';
 import { state, syncState } from './store.js';
 import { refreshNowPlaying } from './player.js';
@@ -183,7 +183,7 @@ function match() {
     }
   }
   results.replaceChildren();
-  const sources = [...document.querySelectorAll('.chip.on')].map(c => c.dataset.id);
+  const sources = activeSources();
   const stream = events('/api/search?' + new URLSearchParams({ q: keyword, sources: sources.join(',') }));
   const job = { stream, controller: new AbortController() };
   search = job;

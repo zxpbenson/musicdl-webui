@@ -18,8 +18,12 @@ SUPPORTED_SOURCES = {
     'NeteaseMusicClient': {'label': '网易云音乐', 'short': 'Netease', 'default': False},
     'KuwoMusicClient':    {'label': '酷我音乐', 'short': 'Kuwo',    'default': False},
     'QQMusicClient':      {'label': 'QQ音乐',   'short': 'QQ',      'default': False},
+    'KugouMusicClient':      {'label': '酷狗音乐', 'short': 'Kugou', 'default': False},
+    'QianqianMusicClient':   {'label': '千千音乐', 'short': 'Qianqian', 'default': False},
+    'FiveSingMusicClient':   {'label': '5sing', 'short': 'FiveSing', 'default': False},
+    'StreetVoiceMusicClient': {'label': '街声', 'short': 'StreetVoice', 'default': False},
 }
-SOURCE_ORDER = ['MiguMusicClient', 'NeteaseMusicClient', 'KuwoMusicClient', 'QQMusicClient']
+SOURCE_ORDER = list(SUPPORTED_SOURCES)
 
 SEARCH_SIZE_PER_SOURCE = 8       # how many tracks to try to resolve per source
 PER_SOURCE_TIMEOUT = 35          # seconds before a hanging source is abandoned

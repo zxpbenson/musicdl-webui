@@ -6,6 +6,16 @@
 
 保留单个 Flask 应用、原生 JavaScript 和 Docker Compose。重构要让维护者能在一个地方修改播放顺序，在一个地方处理音源兼容性，并能离线测试收藏和下载。继续支持现有 URL、HTTP 方法、JSON 字段、SSE 事件、挂载路径和旧数据文件。保留当前页面布局，无需前端构建工具。
 
+## 设计原则
+
+后续新增功能、接入音源和升级依赖时，必须满足前四项。第五项用于在可行方案之间做取舍。
+
+1. **不强制登录第三方账号。** 用户无需登录音乐平台即可使用项目的基本功能。
+2. **不强制申请 API Key。** 默认配置应能直接使用，无需用户注册开发者账号或自行获取密钥。
+3. **不增加新手部署步骤。** 保持现有 Docker Compose 启动流程，无需用户在宿主机额外安装工具或手动配置服务。
+4. **保护已有音源的可用性。** 新功能或新音源初始化失败、请求异常或超时时，其他音源仍应能独立完成搜索、播放和下载。接入前应验证这些故障场景。
+5. **尽量避免新增 Docker 依赖。** 优先复用镜像中已有的库和工具。确需新增时，说明用途及其对镜像大小、构建时间和维护成本的影响。
+
 ## 工程目录
 
 运行时的音乐和 JSON 文件由 Docker 挂载，见[数据与生命周期](#数据与生命周期)。
@@ -24,6 +34,7 @@ musicdl-webui/
 │   │   ├── track.py
 │   │   ├── favorite.py
 │   │   ├── download.py
+│   │   ├── streetvoice.py
 │   │   ├── editor.py
 │   │   ├── tags.py
 │   │   ├── library.py
@@ -98,6 +109,7 @@ flowchart TD
 | `routes/favorite.py`、`routes/download.py` | 收藏增删与解析、下载任务、进度、历史和删除 |
 | `services/search.py`、`services/track.py` | 调用 musicdl 客户端、并发搜索、去重、曲目键和元数据转换 |
 | `services/favorite.py` | 收藏读写、按音源标识重新解析、处理不可用曲目 |
+| `services/streetvoice.py` | 用 m3u8 和 PyAV 从街声公开的 MP3 分段提取音频帧，按顺序合并。播放和下载共享最近两首的内存缓存，每首最多 48 MiB |
 | `services/download.py` | 按曲目复用任务、写入临时文件、完成后登记、向前端报告进度 |
 | `services/library.py` | 从服务端记录恢复曲目信息，独立保存或删除歌词 |
 | `services/local.py`、`services/lyric.py` | 文件定位、启动扫描、同名 LRC 读写、删除范围校验 |
@@ -106,6 +118,7 @@ flowchart TD
 **维护注意事项**
 
 - `app.py` 继续暴露 Flask 应用。Dockerfile 会复制整个 backend 包。目录基准保持在项目根，避免移动模块后把数据写入 `backend/downloads`。
+- `SOURCE_ORDER` 由 `SUPPORTED_SOURCES` 的声明顺序生成。主搜索和编辑器共用下拉面板选择的音源。酷狗单次请求超时设为 3 秒，避免单个解析服务耗尽搜索时间。
 - 当前固定 musicdl 2.14.2。升级时检查私有方法 `_constructsearchurls`、`_search` 的参数。部分音源不接收 `progress_id`，应保留覆盖该情况的测试，避免异常被误判为零结果。
 - 进程内共享注册表和任务锁。多进程部署前需解决跨进程的任务、凭证和文件写入协调。当前按单进程本机使用设计。
 
@@ -236,7 +249,7 @@ flowchart TD
 
 ### 后端
 
-使用安装了 Flask、Mutagen 和 requests 的 Python 环境。测试将应用复制到临时目录，模拟 musicdl 和远程下载，不读取当前音乐目录。
+使用安装了 Flask、Mutagen、m3u8 和 requests 的 Python 环境。测试将应用复制到临时目录，模拟 musicdl 和远程下载，不读取当前音乐目录。
 
 ```bash
 python -m unittest discover -s tests/backend -v

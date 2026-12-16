@@ -29,15 +29,26 @@
 
 /* ---------- sourcebar ---------- */
 .sourcebar{display:flex;align-items:center;gap:14px;padding:0 30px 16px;position:relative;z-index:3}
-.sourcebar-label{font-family:var(--font-m);font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted-2)}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:20px;
-  background:var(--ink-2);border:1px solid var(--line);font-size:13px;color:var(--muted);
-  transition:all .16s;user-select:none}
-.chip:hover{color:var(--text);border-color:var(--line-2)}
-.chip .dot{width:7px;height:7px;border-radius:50%;background:var(--muted-2);transition:all .16s}
-.chip.on{color:var(--text);border-color:transparent;background:var(--ink-4)}
-.chip.on .dot{background:var(--mint);box-shadow:0 0 8px var(--mint)}
+.source-picker{position:relative}
+#sourceToggle,.chip{display:flex;align-items:center;gap:10px;font-size:13px;background:var(--ink-2);
+  border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--text)}
+#sourceSummary{color:var(--mint)}
+#sourceToggle::after{content:'';width:6px;height:6px;border:solid var(--muted);border-width:0 1.5px 1.5px 0;
+  transform:translateY(-2px) rotate(45deg)}
+#sourceToggle.on::after{transform:translateY(2px) rotate(225deg)}
+#sourcePanel{display:none;position:absolute;top:calc(100% + 8px);left:0;width:min(338px,100vw - 60px);
+  padding:16px;background:var(--ink-2);border:1px solid var(--line-2);border-radius:16px;
+  box-shadow:0 16px 48px #0007;max-height:55vh;overflow:auto}
+#sourcePanel.open{display:block}
+.source-heading{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-bottom:12px}
+.source-heading span{font-size:11px;color:var(--muted)}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{padding:11px 10px;color:var(--muted);gap:7px}
+.chip::before{content:'';width:15px;height:15px;border-radius:5px;border:1px solid var(--muted-2);
+  display:grid;place-items:center;font-size:11px}
+.chip:hover,#sourceToggle:hover{background:var(--ink-4);border-color:var(--line-2)}
+.chip.on{color:var(--text);background:var(--ink-4)}
+.chip.on::before{content:'✓';color:var(--ink-2);background:var(--mint);border-color:var(--mint)}
 .sourcebar-hint{margin-left:auto;font-family:var(--font-m);font-size:11.5px;color:var(--muted);
   display:flex;align-items:center;gap:8px;min-height:16px}
 .sourcebar-hint .spin{width:11px;height:11px;border:2px solid var(--line-2);border-top-color:var(--coral);

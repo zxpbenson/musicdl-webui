@@ -14,6 +14,7 @@ export function setDownloadCount(count) {
 export function initDrawers(onFavorites) {
   document.body.appendChild(launcher);
   const drawers = [
+    { panel: $('#sourcePanel'), trigger: $('#sourceToggle') },
     { panel: $('#dlDrawer'), trigger: launcher, close: $('#dlClose') },
     { panel: $('#lyricsPanel'), trigger: $('#lyricsToggle'), close: $('#lyricsClose') },
   ];
@@ -33,7 +34,7 @@ export function initDrawers(onFavorites) {
   for (const drawer of drawers) {
     drawer.trigger.setAttribute('aria-controls', drawer.panel.id);
     drawer.trigger.onclick = () => show(active === drawer ? null : drawer);
-    drawer.close.onclick = () => show(null);
+    if (drawer.close) drawer.close.onclick = () => show(null);
   }
   show(null);
 

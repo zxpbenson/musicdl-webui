@@ -62,7 +62,7 @@ async function test(browser) {
         result.name = 'demo.lrc';
       } else if (url.endsWith('/lyric') || url.includes('/lyric/')) {
         if (id === 'X') await new Promise(resolve => window.releaseLyrics = resolve);
-        result.lyric = '[00:01]' + id;
+        result.lyric = id === 'L' ? '第一行\n第二行' : '[00:01]' + id;
       } else if (options.method === 'DELETE') window.files = files.filter(t => t.download_id !== id);
       return { ok: true, json: async () => result };
     };
@@ -208,7 +208,7 @@ async function test(browser) {
     check(!$('#npActs .act-dl').disabled, '09 expired task');
     click('[data-id="L"] .act-play');
     await tick();
-    check($('#lyricsScroll').textContent === 'L', '18 local lyric');
+    check($('#lyricsScroll .plain-lyrics')?.textContent === '第一行\n第二行', '18 untimed local lyrics');
     click('[data-id="L"] .act-fav');
     await tick(200);
     checkStar('[data-id="L"]');
@@ -259,9 +259,17 @@ async function test(browser) {
   assert.equal(await page.locator('.fav-item[data-key="A"]').count(), 0);
   assert.equal(await page.locator('.dl-name', { hasText: /^M$/ }).count(), 0);
   assert.equal(await page.getAttribute('#orderBtn', 'data-mode'), 'sequence');
+  await page.click('#sourceToggle');
+  await page.click('.chip[data-id="x"]');
+  assert.equal(await page.innerText('#sourceSummary'), 'x');
   await page.click('.chip[data-id="y"]');
+  assert.equal(await page.innerText('#sourceSummary'), '2 个已选');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.isVisible('#sourcePanel'), false);
+  await page.click('#sourceToggle');
   await page.click('.chip[data-id="x"]');
   await page.click('#orderBtn');
+  assert.equal(await page.isVisible('#sourcePanel'), false);
   await page.reload();
   assert.equal(await page.getAttribute('#orderBtn', 'data-mode'), 'shuffle');
   assert.deepEqual(await page.locator('.chip.on').evaluateAll(nodes => nodes.map(n => n.dataset.id)), ['y']);

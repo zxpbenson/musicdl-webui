@@ -34,6 +34,31 @@ class AppTest(unittest.TestCase):
             import app
             cls.client = app.app.test_client()
 
+    def test_streetvoice(self):
+        from backend.services import streetvoice
+        from backend.registry import REGISTRY, MANAGER
+        url = 'https://hls.streetvoice.cn/demo.mp3.m3u8'
+        song = types.SimpleNamespace(song_name='DemoHLS', singers='Band', identifier='sv1',
+                                     ext='mp3', album='', duration='00:03', file_size='HLS',
+                                     download_url=url, cover_url='', lyric='[00:01]Verse')
+        with patch.object(MANAGER, 'client', return_value=None):
+            token = REGISTRY.add(song, 'StreetVoiceMusicClient')
+        c = self.client
+        audio = (bytes.fromhex('fffb9064') + bytes(413)) * 40
+        with patch.object(streetvoice, '_fetch', return_value=b'#EXTM3U\n#EXTINF:3,\n1.ts\n#EXT-X-ENDLIST'), \
+                patch.object(streetvoice, '_segment', return_value=audio) as segment:
+            self.addCleanup(streetvoice.assemble.cache_clear)
+            r = c.get('/api/stream/' + token, headers={'Range': 'bytes=100-199'})
+            self.assertEqual((r.status_code, r.data), (206, audio[100:200]))
+            i = c.post('/api/download', json={'token': token}).json['download_id']
+            self.assertIn(b'"status": "done"', c.get(f'/api/download/{i}/progress').data)
+            with c.get(f'/api/file/{i}') as response:
+                self.assertIn(audio, response.data)
+            self.assertTrue(c.delete(f'/api/downloads/{i}').json['ok'])
+            segment.assert_called_once_with('https://hls.streetvoice.cn/1.ts', {})
+        with self.assertRaises(ValueError):
+            streetvoice.assemble('https://example.invalid/stream.m3u8', ())
+
     def test_local(self):
         c = self.client
         d = c.get('/api/downloads').json['items'][0]
@@ -54,7 +79,10 @@ class AppTest(unittest.TestCase):
     def test_routes(self):
         with self.client.get('/') as page:
             self.assertIn(b'searchForm', page.data)
-        self.assertEqual(len(self.client.get('/api/sources').json), 4)
+        sources = self.client.get('/api/sources').json
+        self.assertEqual([s['id'] for s in sources], [name + 'MusicClient' for name in
+                         ('Migu', 'Netease', 'Kuwo', 'QQ', 'Kugou', 'Qianqian', 'FiveSing', 'StreetVoice')])
+        self.assertEqual([s['id'] for s in sources if s['default']], ['MiguMusicClient'])
         self.assertEqual(self.client.post('/api/download', json={}).status_code, 404)
         self.assertIn(b'event: error', self.client.get('/api/download/missing/progress').data)
 

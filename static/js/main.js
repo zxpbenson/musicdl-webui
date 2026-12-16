@@ -40,7 +40,7 @@ wireActs($('#player'), {
 });
 
 document.addEventListener('keydown', (e) => {
-  if ($('#editor').open || e.target.tagName === 'INPUT' || e.target === order) return;
+  if ($('#editor').open || e.target.tagName === 'INPUT' || e.target === order || e.target.closest('.source-picker')) return;
   if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); }
   if (e.code === 'ArrowRight' && e.altKey) step(1);
   if (e.code === 'ArrowLeft' && e.altKey) step(-1);
